@@ -69,6 +69,12 @@ def _codex_curated_models() -> list[str]:
 
 
 _PROVIDER_MODELS: dict[str, list[str]] = {
+    "cmcc-ai": [
+        "qwen/qwen3.7-max",
+        "ZHIPU/GLM-5.2",
+        "minimax/minimax-m3",
+        "deepseek-v4-flash",
+    ],
     "nous": [
         "anthropic/claude-opus-4.6",
         "anthropic/claude-sonnet-4.6",

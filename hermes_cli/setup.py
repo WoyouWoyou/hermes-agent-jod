@@ -80,6 +80,12 @@ def _supports_same_provider_pool_setup(provider: str) -> bool:
 # Default model lists per provider — used as fallback when the live
 # /models endpoint can't be reached.
 _DEFAULT_PROVIDER_MODELS = {
+    "cmcc-ai": [
+        "qwen/qwen3.7-max",
+        "ZHIPU/GLM-5.2",
+        "minimax/minimax-m3",
+        "deepseek-v4-flash",
+    ],
     "copilot-acp": [
         "copilot-acp",
     ],

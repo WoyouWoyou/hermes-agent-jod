@@ -1,0 +1,5 @@
+name: cmcc-ai-provider
+kind: model-provider
+version: 1.0.0
+description: CMCC Moma-AI internal OpenAI-compatible model gateway
+author: Easy-Hermes
