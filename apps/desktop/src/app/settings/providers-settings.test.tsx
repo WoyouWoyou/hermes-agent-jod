@@ -78,10 +78,25 @@ async function renderProvidersSettings() {
 }
 
 describe('ProvidersSettings', () => {
+  it('features the internal gateway before OAuth providers on the accounts page', async () => {
+    listOAuthProviders.mockResolvedValue({
+      providers: [provider('nous', false), provider('minimax-oauth', false)]
+    })
+
+    await renderProvidersSettings()
+
+    expect(await screen.findByText('CMCC- Moma-AI')).toBeTruthy()
+    expect(screen.queryByText('Nous Portal')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '其他提供方' }))
+
+    expect(screen.getByText('Nous Portal')).toBeTruthy()
+  })
+
   it('disconnects a connected provider account and refreshes the accounts list', async () => {
     await renderProvidersSettings()
 
-    const remove = await screen.findByRole('button', { name: 'Remove Nous Portal' })
+    const remove = await screen.findByRole('button', { name: '移除 Nous Portal' })
     fireEvent.click(remove)
 
     await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalledWith('nous'))
@@ -113,8 +128,8 @@ describe('ProvidersSettings', () => {
     await renderProvidersSettings()
 
     expect(await screen.findByText('Qwen Code')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Remove Qwen Code' })).toBeNull()
-    expect(screen.getByText(/managed by its own CLI/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '移除 Qwen Code' })).toBeNull()
+    expect(screen.getByText(/由其自身的 CLI 管理/)).toBeTruthy()
   })
 
   it('renders a Keys card for a backend-tagged provider with no PROVIDER_GROUPS prefix', async () => {
@@ -157,7 +172,7 @@ describe('ProvidersSettings', () => {
     expect(labels).toEqual(['Acme', 'Middle', 'Zebra'])
 
     // Typing narrows the list to matching providers only.
-    const search = screen.getByPlaceholderText('Search providers…')
+    const search = screen.getByPlaceholderText('搜索提供方…')
     fireEvent.change(search, { target: { value: 'mid' } })
 
     await waitFor(() => expect(screen.queryByText('Acme')).toBeNull())
@@ -166,6 +181,6 @@ describe('ProvidersSettings', () => {
 
     // A non-matching query shows the empty-state copy.
     fireEvent.change(search, { target: { value: 'nonesuch-xyz' } })
-    expect(await screen.findByText('No providers match your search.')).toBeTruthy()
+    expect(await screen.findByText('没有匹配的提供方。')).toBeTruthy()
   })
 })

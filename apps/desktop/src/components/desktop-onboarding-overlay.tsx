@@ -66,6 +66,14 @@ export interface ApiKeyOption {
 
 const API_KEY_OPTIONS: ApiKeyOption[] = [
   {
+    id: 'cmcc-ai',
+    name: 'CMCC- Moma-AI',
+    envKey: 'CMCC_MOMA_API_KEY',
+    docsUrl: '',
+    short: 'Company model gateway',
+    description: 'Internal OpenAI-compatible endpoint at https://moma.cmecloud.cn/v1'
+  },
+  {
     id: 'openrouter',
     name: 'OpenRouter',
     envKey: 'OPENROUTER_API_KEY',
@@ -167,15 +175,16 @@ function useApiKeyCatalog(): ApiKeyOption[] {
 }
 
 const PROVIDER_DISPLAY: Record<string, { order: number; title: string }> = {
-  nous: { order: 0, title: 'Nous Portal' },
-  'openai-codex': { order: 1, title: 'OpenAI OAuth (ChatGPT)' },
-  'minimax-oauth': { order: 2, title: 'MiniMax' },
-  'qwen-oauth': { order: 3, title: 'Qwen Code' },
-  'xai-oauth': { order: 4, title: 'xAI Grok' },
+  'cmcc-ai': { order: 0, title: 'CMCC- Moma-AI' },
+  nous: { order: 1, title: 'Nous Portal' },
+  'openai-codex': { order: 2, title: 'OpenAI OAuth (ChatGPT)' },
+  'minimax-oauth': { order: 3, title: 'MiniMax' },
+  'qwen-oauth': { order: 4, title: 'Qwen Code' },
+  'xai-oauth': { order: 5, title: 'xAI Grok' },
   // Both Anthropic entries sit at the bottom: the API-key path first, then
   // the subscription OAuth path (only works with extra usage credits).
-  anthropic: { order: 5, title: 'Anthropic API Key' },
-  'claude-code': { order: 6, title: 'Anthropic OAuth: Required Extra Usage Credits to Use Subscription' }
+  anthropic: { order: 6, title: 'Anthropic API Key' },
+  'claude-code': { order: 7, title: 'Anthropic OAuth: Required Extra Usage Credits to Use Subscription' }
 }
 
 const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
@@ -408,6 +417,7 @@ function Header() {
 }
 
 export const FEATURED_ID = 'nous'
+const INTERNAL_FEATURED_API_KEY_ID = 'cmcc-ai'
 const SHOW_ALL_KEY = 'hermes-onboarding-show-all-v1'
 
 const readShowAll = () => {
@@ -435,6 +445,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const ordered = useMemo(() => (providers ? sortProviders(providers) : []), [providers])
   const hasOauth = ordered.length > 0
   const apiKeyOptions = useApiKeyCatalog()
+  const featuredApiKey = apiKeyOptions.find(o => o.id === INTERNAL_FEATURED_API_KEY_ID) ?? null
 
   // localEndpoint forces the key form regardless of `mode` (which a manual
   // provider refresh may flip back to 'oauth'); it preselects the local option
@@ -464,17 +475,19 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   }
 
   const select = (p: OAuthProvider) => void startProviderOAuth(p, ctx)
-  const featured = ordered.find(p => p.id === FEATURED_ID) ?? null
+  const featured = featuredApiKey ? null : (ordered.find(p => p.id === FEATURED_ID) ?? null)
   const rest = featured ? ordered.filter(p => p.id !== FEATURED_ID) : ordered
-  // Collapse the secondary providers behind a disclosure only when Nous
-  // Portal is present to anchor the choice — otherwise show the full list.
-  const collapsible = Boolean(featured) && rest.length > 0
+  // Collapse secondary providers behind a disclosure when a recommended path
+  // anchors the choice. Easy-Hermes prefers the internal API-key gateway; the
+  // Nous OAuth row is only a fallback if the internal option is unavailable.
+  const collapsible = Boolean(featuredApiKey || featured) && rest.length > 0
   const showRest = !collapsible || showAll
 
   return (
     <div className="grid gap-2">
       <div className="grid max-h-[60dvh] gap-2 overflow-y-auto p-1">
-        {featured ? <FeaturedProviderRow onSelect={select} provider={featured} /> : null}
+        {featuredApiKey ? <FeaturedApiKeyRow onClick={() => setOnboardingMode('apikey')} option={featuredApiKey} /> : null}
+        {!featuredApiKey && featured ? <FeaturedProviderRow onSelect={select} provider={featured} /> : null}
         {showRest ? (
           <>
             {rest.map(p => (
@@ -531,6 +544,33 @@ function ChooseLaterLink() {
     >
       {t.onboarding.chooseLater}
     </Button>
+  )
+}
+
+export function FeaturedApiKeyRow({ onClick, option }: { onClick: () => void; option: ApiKeyOption }) {
+  const { t } = useI18n()
+  const optionCopy = t.onboarding.apiKeyOptions[option.id]
+
+  return (
+    <button
+      className="group relative flex w-full items-center justify-between gap-4 rounded-[8px] bg-primary/[0.06] px-3 py-2.5 text-left transition-colors hover:bg-primary/10"
+      onClick={onClick}
+      type="button"
+    >
+      <span aria-hidden className="arc-border arc-reverse arc-nous" />
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <KeyRound className="size-5 shrink-0 text-primary" />
+          <span className="text-[length:var(--conversation-text-font-size)] font-semibold">{option.name}</span>
+          <span className="inline-flex items-center gap-1.5 bg-primary px-2 py-0.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-primary-foreground">
+            <span aria-hidden="true" className="dither inline-block size-2 shrink-0" />
+            {t.onboarding.recommended}
+          </span>
+        </div>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">{optionCopy?.description ?? option.description}</p>
+      </div>
+      <ChevronRight className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" />
+    </button>
   )
 }
 

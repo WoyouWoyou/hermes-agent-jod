@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { runInTerminal } from '@/app/right-sidebar/store'
 import {
-  FEATURED_ID,
-  FeaturedProviderRow,
+  type ApiKeyOption,
+  FeaturedApiKeyRow,
   KeyProviderRow,
   ProviderRow,
   providerTitle,
@@ -29,6 +29,15 @@ import { LoadingState, SettingsContent } from './primitives'
 // The embedded terminal (and thus the "run disconnect command" path) only
 // exists in the Electron desktop shell, not the web dashboard.
 const canRunInTerminal = () => typeof window !== 'undefined' && Boolean(window.hermesDesktop?.terminal)
+
+const INTERNAL_PROVIDER_OPTION: ApiKeyOption = {
+  id: 'cmcc-ai',
+  name: 'CMCC- Moma-AI',
+  envKey: 'CMCC_MOMA_API_KEY',
+  docsUrl: '',
+  short: 'Company model gateway',
+  description: 'Internal OpenAI-compatible endpoint at https://moma.cmecloud.cn/v1'
+}
 
 // Parallel group headers ("Connected", "Other providers") so the expanded list
 // reads as its own section instead of bleeding into the connected group.
@@ -111,10 +120,10 @@ function buildProviderKeyGroups(vars: Record<string, EnvVarInfo>): ProviderKeyGr
 }
 
 // Deliberately a near-1:1 replica of the first-run onboarding picker
-// (`Picker` in desktop-onboarding-overlay): same recommended card, same
-// provider rows, same "Other providers" disclosure, same OpenRouter quick-key
-// row, and the same bottom-right "I have an API key" affordance. The leaf cards
-// are the exact shared components, so the two surfaces stay visually identical.
+// (`Picker` in desktop-onboarding-overlay): same internal recommended card,
+// same provider rows, same "Other providers" disclosure, and the same API-key
+// affordance. The leaf cards are shared components, so the two surfaces stay
+// visually aligned.
 // Selecting a provider hands off to the shared onboarding overlay, which runs
 // that provider's real sign-in flow; the key affordances open the API-key
 // catalog below.
@@ -142,8 +151,7 @@ function OAuthPicker({
 
   const select = (p: OAuthProvider) => startManualProviderOAuth(p.id)
 
-  const featured = ordered.find(p => p.id === FEATURED_ID && !p.status?.logged_in) ?? null
-  const rest = featured ? ordered.filter(p => p.id !== FEATURED_ID) : ordered
+  const rest = ordered
   // Keep connected accounts grouped and always visible; only the unconnected
   // providers hide behind the disclosure, so the page leads with what's set up.
   // Both lists preserve `sortProviders` order (curated priority, then name).
@@ -169,7 +177,7 @@ function OAuthPicker({
       <p className="-mt-2 mb-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
         {p.intro}
       </p>
-      {featured && <FeaturedProviderRow onSelect={select} provider={featured} />}
+      <FeaturedApiKeyRow onClick={onWantApiKey} option={INTERNAL_PROVIDER_OPTION} />
       {connected.length > 0 && (
         <>
           <GroupLabel>{p.connected}</GroupLabel>

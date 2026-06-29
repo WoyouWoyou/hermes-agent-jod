@@ -303,6 +303,10 @@ async function fetchProviderDefaultModel(
   }
 }
 
+const API_KEY_PROVIDER_SLUGS: Record<string, string> = {
+  CMCC_MOMA_API_KEY: 'cmcc-ai'
+}
+
 // After OAuth/API-key success: reload the backend env, verify runtime,
 // then either show the model-confirm step or fall straight through to
 // completion if we can't determine a default.
@@ -791,7 +795,12 @@ export async function saveOnboardingApiKey(
     // env-key prefix stripped). Pass a couple of likely candidates;
     // fetchProviderDefaultModel falls back to the first authenticated
     // provider returned by /api/model/options if none match.
-    const slugCandidates = [envKey.replace(/_API_KEY$/, '').toLowerCase(), label.toLowerCase()]
+    const mappedSlug = API_KEY_PROVIDER_SLUGS[envKey]
+    const slugCandidates = [
+      ...(mappedSlug ? [mappedSlug] : []),
+      envKey.replace(/_API_KEY$/, '').toLowerCase(),
+      label.toLowerCase()
+    ]
     // ignoreRuntimeGate=true: never block onboarding on the runtime check.
     await completeWithModelConfirm(ctx, label, slugCandidates, () => undefined, true)
 

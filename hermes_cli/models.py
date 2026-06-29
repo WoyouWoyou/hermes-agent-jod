@@ -173,6 +173,12 @@ def _xai_curated_models() -> list[str]:
 
 
 _PROVIDER_MODELS: dict[str, list[str]] = {
+    "cmcc-ai": [
+        "qwen/qwen3.7-max",
+        "ZHIPU/GLM-5.2",
+        "minimax/minimax-m3",
+        "deepseek-v4-flash",
+    ],
     "nous": [
         # Anthropic
         "anthropic/claude-opus-4.8",

@@ -39,25 +39,32 @@ export const CONTROL_TEXT = 'text-xs'
 
 export const PROVIDER_GROUPS: ProviderPrefix[] = [
   {
+    prefix: 'CMCC_MOMA_',
+    name: 'CMCC- Moma-AI',
+    description: 'Company model gateway',
+    docsUrl: 'https://moma.cmecloud.cn/v1',
+    priority: 0
+  },
+  {
     prefix: 'NOUS_',
     name: 'Nous Portal',
     description: 'Hosted Hermes & Nous-trained models',
     docsUrl: 'https://portal.nousresearch.com',
-    priority: 0
+    priority: 1
   },
   {
     prefix: 'OPENROUTER_',
     name: 'OpenRouter',
     description: 'Aggregator for hundreds of frontier models',
     docsUrl: 'https://openrouter.ai/keys',
-    priority: 1
+    priority: 2
   },
   {
     prefix: 'ANTHROPIC_',
     name: 'Anthropic',
     description: 'Claude API access (Sonnet, Opus, Haiku)',
     docsUrl: 'https://console.anthropic.com/settings/keys',
-    priority: 2
+    priority: 3
   },
   {
     prefix: 'XAI_',

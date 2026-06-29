@@ -20,24 +20,24 @@ const NEUTRAL_PERSONALITIES = new Set(['', 'default', 'none', 'neutral'])
 
 const FALLBACK_COPY: IntroCopy[] = [
   {
-    headline: 'What are we moving today?',
-    body: "Send a bug, branch, plan, or rough idea. I'll inspect the repo and turn it into the next concrete step."
+    headline: '今天从哪里开始？',
+    body: '输入任务、问题或代码片段。我会记住当前会话，必要时引用来源，并在不确定时先向你确认。'
   },
   {
-    headline: "What's on your mind?",
-    body: "Bring the code, question, or stuck part. I'll read the room before making changes."
+    headline: '你想处理什么？',
+    body: '可以粘贴报错、文件路径或粗略想法。我会先理解上下文，再给出可执行的下一步。'
   },
   {
-    headline: 'What should Hermes look at?',
-    body: "Send the task, failing path, or half-formed plan. I'll help turn it into action."
+    headline: '需要我看哪里？',
+    body: '告诉我目标、失败路径或半成型计划。我会帮你拆解、修改并尽量验证结果。'
   },
   {
-    headline: 'Where should we start?',
-    body: "Bring the problem, goal, or file. I'll inspect first and keep the next step concrete."
+    headline: '我们从哪一步开始？',
+    body: '描述问题或选择文件。我会先检查，再把下一步落到具体操作上。'
   },
   {
-    headline: 'What needs attention?',
-    body: "Send the context you have. I'll help sort it into a plan or a fix."
+    headline: '哪里需要处理？',
+    body: '把已有上下文发给我。我会帮你整理成计划、补丁或可直接执行的操作。'
   }
 ]
 
@@ -142,7 +142,7 @@ function pickCopy(copies: IntroCopy[], seed = 0): IntroCopy {
   return copies[Math.abs(seed) % copies.length] || FALLBACK_COPY[0]
 }
 
-const WORDMARK = 'HERMES AGENT'
+const WORDMARK = 'EASY HERMES'
 
 function resolveCopy(personality?: string, seed?: number): IntroCopy {
   const personalityKey = normalizeKey(personality)

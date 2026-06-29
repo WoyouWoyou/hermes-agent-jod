@@ -206,6 +206,12 @@ HERMES_OVERLAYS: Dict[str, HermesOverlay] = {
         transport="bedrock_converse",
         auth_type="aws_sdk",
     ),
+    "cmcc-ai": HermesOverlay(
+        transport="openai_chat",
+        extra_env_vars=("CMCC_MOMA_API_KEY",),
+        base_url_override="https://moma.cmecloud.cn/v1",
+        base_url_env_var="CMCC_MOMA_BASE_URL",
+    ),
 }
 
 
@@ -347,6 +353,13 @@ ALIASES: Dict[str, str] = {
     "llamacpp": "local",
     "llama.cpp": "local",
     "llama-cpp": "local",
+
+    # CMCC internal gateway
+    "cmcc-moma-ai": "cmcc-ai",
+    "cmcc-moma": "cmcc-ai",
+    "moma": "cmcc-ai",
+    "moma-ai": "cmcc-ai",
+    "cmcc": "cmcc-ai",
 }
 
 
@@ -367,6 +380,7 @@ _LABEL_OVERRIDES: Dict[str, str] = {
     "bedrock": "AWS Bedrock",
     "ollama-cloud": "Ollama Cloud",
     "xai-oauth": "xAI Grok OAuth (SuperGrok / Premium+)",
+    "cmcc-ai": "CMCC- Moma-AI",
 }
 
 
